@@ -1,0 +1,71 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: hmdp
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useSSL=${DB_USE_SSL:false}&serverTimezone=UTC&allowPublicKeyRetrieval=${DB_ALLOW_PUBLIC_KEY_RETRIEVAL:true}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_MAX_POOL_SIZE:20}
+      minimum-idle: ${DB_MIN_IDLE:5}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT:30000}
+  redis:
+    host: ${REDIS_HOST}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD}
+    lettuce:
+      pool:
+        max-active: ${REDIS_MAX_ACTIVE:50}
+        max-idle: ${REDIS_MAX_IDLE:20}
+        min-idle: ${REDIS_MIN_IDLE:5}
+        time-between-eviction-runs: 10s
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 5
+      retry-backoff-ms: 1000
+      batch-size: 16384
+      buffer-memory: 33554432
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:seckill-order-group}
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.hmdp.entity
+      enable-auto-commit: false
+    listener:
+      missing-topics-fatal: false
+      ack-mode: RECORD
+  jackson:
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  type-aliases-package: com.hmdp.entity
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+logging:
+  level:
+    com.hmdp: ${LOG_LEVEL_APP:info}
+    org.springframework: ${LOG_LEVEL_SPRING:warn}
+    com.baomidou.mybatisplus: ${LOG_LEVEL_MYBATIS:warn}
+  file:
+    name: ${LOG_FILE_PATH:/var/log/hmdp/application.log}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{50} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{50} - %msg%n"
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expire: ${JWT_ACCESS_TOKEN_EXPIRE:30}
+  refresh-token-expire: ${JWT_REFRESH_TOKEN_EXPIRE:7200}
+  token-prefix: "Bearer "
+  header-name: "Authorization"
